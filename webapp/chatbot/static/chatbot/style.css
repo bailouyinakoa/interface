@@ -1,0 +1,13 @@
+.form-control{
+    border-radius: 10px;
+    border: none;
+    background-color: rgba(229, 238, 247, 0.816);
+    padding: 5px;
+    outline: none;
+    color: black;
+    vertical-align: middle;
+    left: 0;
+    width: 100%;
+    top:0 ;
+
+}

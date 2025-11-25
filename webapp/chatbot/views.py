@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from typing import Dict, List
-
+from django.contrib.auth import authenticate,login,logout
 from django.contrib import messages
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
-
-from .forms import QuestionForm
+from django.contrib.auth.models import User
+from .forms import *
 from .models import Conversation, DocumentSource, Message
 from .services import RAGServiceError, get_rag_client
 
@@ -101,4 +101,4 @@ def chat_view(request: HttpRequest) -> HttpResponse:
         "conversation": conversation,
         "chat_messages": chat_messages,
     }
-    return render(request, "chatbot/chat.html", context)
+    return render(request, "chatbot/index.html", context)

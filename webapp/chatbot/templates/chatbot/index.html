@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+{% load static chatbot_markdown %}
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+    content="width=device-width, initial-scale=1, shrink-to-fit=no maximum-scale=1,user-scalable=no" />   
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="{% static 'css/mdb.min.css'%}">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'chatbot/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+     <title>Assistant RAG Campus</title>
+
+    <style>
+      
+    
+        @media(orientation: portrait) {
+              :root {
+            color-scheme: light dark;
+            --bg: #f6f7fb;
+            --panel: #ffffff;
+            --border: #e3e8ef;
+            --accent: #2563eb;
+            --accent-soft: rgba(37, 99, 235, 0.08);
+            --text-muted: #5f6b7c;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+    
+        body {
+            background: linear-gradient(180deg, #edf2ff 0%, #fefefe 60%);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 20%;
+            padding-top: 20%;
+            overflow-x: hidden;
+            color: #111827;
+        }
+    
+        .shell {
+            margin: 0 auto;
+            padding: 2rem 1.5rem 3rem;
+            display: flex;
+            overflow-x: hidden;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+    
+        header.hero {
+            background: var(--panel);
+            padding: 10px;
+            width: 100%;
+            border-radius: 24px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+            border: 1px solid var(--border);
+        }
+    
+        header.hero h1 {
+            margin: 0 0 0.5rem;
+            font-size: 1.5rem;
+        }
+    
+        header.hero p {
+            margin: 10px;
+            color: var(--text-muted);
+        }
+    
+        .grid {
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr);
+            gap: 1.5rem;
+            align-items: center;
+        }
+    
+        .panel {
+            background: var(--panel);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.06);
+            padding: 1.5rem;
+        }
+    
+        .chat-stream {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding-right: 0.5rem;
+        }
+    
+        .bubble {
+            padding: 1rem 1.25rem;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+        }
+    
+        .bubble.user {
+            margin-left: auto;
+            background: var(--accent-soft);
+            border-color: rgba(37, 99, 235, 0.25);
+            max-width: 60%;
+        }
+    
+        .bubble.assistant {
+            background: #fff;
+        }
+    
+        .bubble header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+    
+        .bubble p,
+        .bubble .markdown {
+            margin: 0;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+    
+        .bubble .markdown {
+            white-space: normal;
+        }
+    
+        .bubble .markdown h3,
+        .bubble .markdown h4 {
+            margin: 0.8rem 0 0.4rem;
+        }
+    
+        .bubble .markdown ul,
+        .bubble .markdown ol {
+            padding-left: 1.2rem;
+            margin: 0.5rem 0;
+        }
+    
+        .bubble .markdown hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 1rem 0;
+        }
+    
+        .sources-list {
+            margin-top: 0.75rem;
+            display: grid;
+            gap: 0.5rem;
+        }
+    
+        .source-card {
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 0.65rem 0.75rem;
+            background: #fdfdfd;
+            font-size: 0.85rem;
+        }
+    
+        .source-card span {
+            display: block;
+        }
+    
+        .source-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem 0.6rem;
+            margin-top: 0.4rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+    
+        form.chat-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+    
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+        }
+    
+        .field label {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+    
+        .field textarea,
+        .field select,
+        .field input {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.75rem 0.9rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: vertical;
+            margin-right: 30px;
+        }
+    
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+    
+        .actions button {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            border-radius: 14px;
+            padding: 0.9rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+    
+        .actions button:hover {
+            transform: translateY(-1px);
+        }
+    
+        .help-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+    
+        .empty-state {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-muted);
+        }
+    
+ 
+    
+            .chat-stream {
+                max-height: none;
+            }
+        
+            .landescape {
+                visibility: hidden;
+            }
+    
+            .indic {
+                width: 100%;
+                margin: 2px;
+                border-top-left-radius: 0;
+                border-top-right-radius: 0;
+            }
+    
+          
+    
+            .carte {
+                position: fixed;
+                left: 0;
+                top: 0;
+                visibility: hidden;
+                overflow-y: auto;
+                overflow-x: hidden;
+                padding: 10px;
+                background-color: #fdfdfd;
+                width: 100%;
+                bottom: 0;
+            }
+    
+            .input-class {
+                margin-left: 30%;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                visibility: hidden;
+                right: 0;
+            }
+            .boite{
+         background: linear-gradient(180deg, #95b0f5 0%, #182332 60%);
+
+          box-shadow: none;
+          margin-bottom: 0px; 
+          width: 100%;
+          position: fixed;
+          bottom: 0;
+          justify-content: center;
+          right: 0;
+          left: 0;
+          display: flex;
+          vertical-align: middle;
+          padding-bottom: 10px;
+          padding-left: 20px;
+          border-radius: 0;
+          border-radius: none;
+          grid-template-columns: 1fr 1fr;
+          border: none;
+        color: #fff;
+        border-radius: 14px;
+        padding: 0.9rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        cursor: pointer;
+        transition: transform 0.1s ease;
+      }
+      .box{
+        width: 100%;
+        left: 0;
+        margin-left: 10px;
+      }
+
+       .drawer{
+        position: fixed;
+        left:-70%;
+        background-color: white;
+        top: 0;
+        width:70%;
+        padding-top: 20%;
+        padding-bottom: 20%;
+        height: 100%;
+        overflow-y: auto;
+        padding:20px;
+        transition:0.3s;
+        z-index:1001;
+  }
+  .overlay{
+    position: fixed;
+    top: 0 ;
+    left: 0 ;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    display:none;
+    z-index:1000;
+  }
+    
+        }
+    
+        @media(orientation: landscape) {
+              :root {
+            color-scheme: light dark;
+            --bg: #f6f7fb;
+            --panel: #ffffff;
+            --border: #e3e8ef;
+            --accent: #2563eb;
+            --accent-soft: rgba(37, 99, 235, 0.08);
+            --text-muted: #5f6b7c;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+    
+        body {
+            background: linear-gradient(180deg, #edf2ff 0%, #fefefe 60%);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            padding-bottom: 20%;
+            color: #111827;
+        }
+    
+        .shell {
+            margin: 0 auto;
+            padding: 2rem 1.5rem 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+    
+        header.hero {
+            background: var(--panel);
+            /*padding: 1.75rem;*/
+            padding: 10px;
+            border-radius: 24px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+            border: 1px solid var(--border);
+        }
+    
+        header.hero h1 {
+            margin: 0 0 0.5rem;
+            font-size: 1.5rem;
+        }
+    
+        header.hero p {
+            margin: 0;
+            color: var(--text-muted);
+        }
+    
+        .grid {
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr);
+            gap: 1.5rem;
+            align-items: center;
+        }
+    
+        .panel {
+            background: var(--panel);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.06);
+            padding: 1.5rem;
+        }
+    
+        .chat-stream {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 70vh;
+            padding-right: 0.5rem;
+        }
+    
+        .bubble {
+            padding: 1rem 1.25rem;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+        }
+    
+        .bubble.user {
+            margin-left: auto;
+            background: var(--accent-soft);
+            border-color: rgba(37, 99, 235, 0.25);
+        }
+    
+        .bubble.assistant {
+            background: #fff;
+        }
+    
+        .bubble header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+    
+        .bubble p,
+        .bubble .markdown {
+            margin: 0;
+            line-height: 1.6;
+            white-space: pre-line;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+    
+        .bubble .markdown {
+            white-space: normal;
+        }
+    
+        .bubble .markdown h3,
+        .bubble .markdown h4 {
+            margin: 0.8rem 0 0.4rem;
+        }
+    
+        .bubble .markdown ul,
+        .bubble .markdown ol {
+            padding-left: 1.2rem;
+            margin: 0.5rem 0;
+        }
+    
+        .bubble .markdown hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 1rem 0;
+        }
+    
+        .sources-list {
+            margin-top: 0.75rem;
+            display: grid;
+            gap: 0.5rem;
+        }
+    
+        .source-card {
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 0.65rem 0.75rem;
+            background: #fdfdfd;
+            font-size: 0.85rem;
+        }
+    
+        .source-card span {
+            display: block;
+        }
+    
+        .source-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem 0.6rem;
+            margin-top: 0.4rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+    
+        form.chat-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+    
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+        }
+    
+        .field label {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+    
+        .field textarea,
+        .field select,
+        .field input {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.75rem 0.9rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: vertical;
+            margin-right: 30px;
+        }
+    
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+    
+        .actions button {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            border-radius: 14px;
+            padding: 0.9rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+    
+        .actions button:hover {
+            transform: translateY(-1px);
+        }
+    
+        .help-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+    
+        .empty-state {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-muted);
+        }
+    
+
+            .chat-stream {
+                max-height: none;
+            }
+        
+    
+            .icon {
+                width: 50px;
+                height: 50px;
+                background-color: rgb(255, 255, 255);
+                border-radius: 60px;
+                border: 2px;
+                border-style: solid;
+                padding: 2px;
+            }
+    
+            .icon:hover {
+                transition: all 0.5s;
+                box-shadow: 0 0 0 0.2rem rgba(111, 230, 190, 0.884),
+                    0 0 0 0.4rem rgb(91, 227, 111),
+                    0 0 0 0.5rem rgba(250, 253, 101, 0.884),
+                    0 0 0 0.6rem rgba(240, 83, 75, 0.884);
+            }
+    
+    
+            .empty-state {
+                text-align: center;
+                margin-right: 5px;
+                padding: 2rem 1rem;
+                color: var(--text-muted);
+            }
+    
+            .bot {
+                position: fixed;
+                bottom: 0;
+                right: 0;
+                height: 50px;
+                visibility: hidden;
+                left: 0;
+                border-radius: 20px;
+                border-bottom-left-radius: 0;
+                border-bottom-right-radius: 0;
+                border: 1px solid var(--border);
+                box-shadow: 0 20px 60px rgba(15, 23, 42, 0.06);
+                padding: 1.5rem;
+                background-color: white;
+            }
+    
+            .carte {
+                position: fixed;
+                left: 0;
+                top: 0;
+                padding: 10px;
+                background-color: #fdfdfd;
+                width: 30%;
+                bottom: 0;
+                overflow-y: auto;
+                padding-bottom: 10px;
+            }
+
+        .boite{
+         background: linear-gradient(180deg, #95b0f5 0%, #182332 60%);
+          box-shadow: none;
+          margin-bottom: 0px; 
+          height: 60px;
+          width: 50%;
+          position: fixed;
+          bottom: 0;
+          justify-content: center;
+          right: 0;
+          left: 0;
+          display: flex;
+          vertical-align: middle;
+          padding-bottom: 10px;
+          padding-left: 20px;
+          border-radius: 0;
+          border-radius: none;
+          grid-template-columns: 1fr 1fr;
+          margin-left:45% ;
+          border: none;
+        color: #fff;
+        border-radius: 14px;
+        padding: 0.9rem 1.5rem;
+        font-size: 1rem;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.1s ease;
+      }
+
+      .box{
+        margin-left:45%;
+      }
+       .drawer{
+    position: fixed;
+    left:-70%;
+    background-color: white;
+    top: 0;
+    width:70%;
+    visibility: hidden;
+    height: 100%;
+    padding:20px;
+    transition:0.3s;
+    z-index:1001;
+  }
+  .overlay{
+    position: fixed;
+    top: 0 ;
+    visibility: hidden;
+    left: 0 ;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    display:none;
+    z-index:1000;
+  }
+    
+    
+        }
+    </style>
+</head>
+<body id="body">
+    
+    {% include "nav.html" %}
+    {% include "toolbar.html" %}
+    <div class="boite card">
+        <form method="post" class="input-add chat-form boite card" id="form" >
+            {% csrf_token %}
+            <div class="row input-add">
+                <div class="col input-add ">
+                    {{ form.question }}
+                </div>
+                <div class="col-auto ">
+                    <button class="validate" type="submit">
+                        <img class="icon actions" src="{% static 'icon/send.png' %}" alt="">
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card railbar" data-spy="scroll" style="height: 100%;width: 40%;position: fixed;bottom:0;left: 0;top: 0;">
+        <div class="card-body">
+            <form method="post" class="chat-form">
+                {% csrf_token %}
+                <div class="actions mb-4">
+                    <button type="submit">Nouvelle discution</button>
+                </div>
+                <div class="field">
+                    <label for="{{ form.mode.id_for_label }}">Mode d'explication</label>
+                    {{ form.mode }}
+                    <small class="help-text">Choisissez entre explication débutant, exercices guidés ou révision par
+                        chapitre.</small>
+                </div>
+                <div class="field">
+                    <label for="{{ form.chapter.id_for_label }}">Chapitre ciblé</label>
+                    {{ form.chapter }}
+                    <small class="help-text">Optionnel&nbsp;: restreindre la réponse à un chapitre précis.</small>
+                </div>
+               
+            </form>
+        </div>
+    </div>
+
+    <div class="box">
+    <div class="shell">
+        <header class="hero">
+            <h1>Chatbot pédagogique</h1>
+            <p>
+                Posez vos questions, choisissez un mode d'explication et suivez les sources citées
+                automatiquement par le moteur RAG.
+            </p>
+        </header>
+    
+        {% if messages %}
+        {% for django_message in messages %}
+        <article class="panel" style="border-left:4px solid var(--accent); margin-left: 40%">
+            {{ django_message }}
+        </article>
+        {% endfor %}
+        {% endif %}
+            {% for msg in chat_messages %}
+            <article class="bubble {{ msg.role }}" id="result">
+                <header>
+                    <span>{{ msg.get_role_display }}</span>
+                    <span>{{ msg.created_at|date:"d/m/Y H:i" }}</span>
+                </header>
+                {% if msg.role == 'assistant' %}
+                <div class="markdown">{{ msg.content|render_markdown }}</div>
+                {% else %}
+                <p>{{ msg.content|linebreaks }}</p>
+                {% endif %}
+                {% with msg.sources.all as source_items %}
+                {% if source_items %}
+                <div class="sources-list">
+                    {% for source in source_items %}
+                    <div class="source-card">
+                        <span><strong>{{ source.title }}</strong></span>
+                        {% if source.path %}
+                        <span>{{ source.path }}</span>
+                        {% endif %}
+                        <div class="source-meta">
+                            {% if source.score %}<span>Score {{ source.score|floatformat:2 }}</span>{% endif %}
+                            {% if source.extra.chapter %}<span>Chapitre {{ source.extra.chapter }}</span>{% endif %}
+                            {% if source.extra.page %}<span>Page {{ source.extra.page }}</span>{% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+            </article>
+            {% empty %}
+            <div class="empty-state hero">
+                ✨ Commencez par poser une question pour lancer la session de révision.
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+    <script>
+        const menu = document.getElementById("menu")
+        const overlay = document.getElementById("overlay")
+        const drawer = document.getElementById("drawer")
+        const body = document.getElementById("body")
+
+
+        menu.addEventListener("click", function () {
+            overlay.style.display = "block";
+            drawer.style.left = "0%"
+            body.style.overflowY="hidden"
+
+        });
+        overlay.addEventListener("click", function () {
+            overlay.style.display = "none";
+            drawer.style.left = "-70%"
+            body.style.overflowY = "auto"
+
+        })
+
+    </script>
+
+</body>
+</html>

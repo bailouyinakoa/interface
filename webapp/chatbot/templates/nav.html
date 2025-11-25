@@ -1,0 +1,35 @@
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+
+<div class="overlay" id="overlay"></div>
+
+<div class="drawer" id="drawer">
+    <form method="post" class="chat-form">
+        <div class="actions mb-4">
+            <button type="submit">Nouvelle discution</button>
+        </div>
+        {% csrf_token %}
+        <div class="field">
+            <label for="{{ form.mode.id_for_label }}">Mode d'explication</label>
+            {{ form.mode }}
+            <small class="help-text">Choisissez entre explication débutant, exercices guidés ou révision par
+                chapitre.</small>
+        </div>
+        <div class="field">
+            <label for="{{ form.chapter.id_for_label }}">Chapitre ciblé</label>
+            {{ form.chapter }}
+            <small class="help-text">Optionnel&nbsp;: restreindre la réponse à un chapitre précis.</small>
+        </div>
+    </form>
+
+
+</div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+    crossorigin="anonymous"></script>
